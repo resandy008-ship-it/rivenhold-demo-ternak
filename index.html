@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEMO - Sistem Informasi Peternakan Ayam Makmur Jaya</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-strip">DEMO Rivenhold &middot; data contoh, Peternakan Ayam Makmur Jaya nama fiktif &middot; Versi produksi: Java Spring MVC + MySQL</div>
+
+<div class="login-wrap" id="login-wrap">
+  <div class="login-box">
+    <h1>Sistem Informasi Peternakan Ayam</h1>
+    <p class="sub">Peternakan Ayam Makmur Jaya (DEMO) &middot; masuk untuk mengelola data kandang</p>
+    <form id="form-login">
+      <div class="field"><label for="user">Username</label><input type="text" id="user" placeholder="admin"></div>
+      <div class="field"><label for="pass">Password</label><input type="text" id="pass" placeholder="demo123"></div>
+      <div class="err" id="login-err">Username atau password salah. Coba akun demo di bawah.</div>
+      <div class="field"><button class="btn w100" type="submit">Masuk</button></div>
+    </form>
+    <div class="demo-cred">
+      Akun demo: <b>admin</b> / demo123 (Admin)<br>
+      <b>superadmin</b> / demo123 (Super Admin, bisa kelola user)
+    </div>
+  </div>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <aside class="sidebar">
+    <div class="brand">Ayam Makmur Jaya<small>Sistem Informasi (DEMO)</small></div>
+    <nav id="nav">
+      <a data-target="dashboard" class="active">Dashboard</a>
+      <a data-target="batch">Batch Ternak</a>
+      <a data-target="pakan">Jadwal Pakan</a>
+      <a data-target="imun">Jadwal Imunisasi</a>
+      <a data-target="laporan">Laporan</a>
+      <a data-target="user" id="nav-user" hidden>Kelola User</a>
+    </nav>
+    <div class="user">
+      Masuk sebagai<br><b id="who">-</b>
+      <button class="btn line sm w100" id="btn-logout">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section id="sec-dashboard">
+      <header class="ph"><h1>Dashboard</h1><p>Ringkasan kondisi peternakan hari ini.</p></header>
+      <div class="stats">
+        <div class="stat"><div class="n" id="st-kandang">0</div><div class="l">Kandang / Batch Aktif</div></div>
+        <div class="stat"><div class="n" id="st-ekor">0</div><div class="l">Total Ekor</div></div>
+        <div class="stat"><div class="n bad" id="st-imun">0</div><div class="l">Imunisasi Jatuh Tempo Minggu Ini</div></div>
+        <div class="stat"><div class="n" id="st-pakan">0</div><div class="l">Jadwal Pakan Hari Ini</div></div>
+      </div>
+      <div class="block">
+        <h2>Imunisasi perlu perhatian</h2>
+        <div class="table-wrap"><table class="t" id="tbl-dash-imun"><thead><tr><th>Kandang</th><th>Vaksin</th><th>Jatuh Tempo</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="sec-batch" hidden>
+      <header class="ph"><h1>Batch Ternak</h1><p>Data kandang dan batch ayam, umur dihitung otomatis dari tanggal masuk.</p></header>
+      <div class="block">
+        <div class="toolbar no-print">
+          <div class="spacer"></div>
+          <button class="btn sm" id="btn-tambah-batch">+ Tambah Batch</button>
+        </div>
+        <div class="table-wrap"><table class="t"><thead><tr><th>Kandang</th><th>Jenis</th><th>Tgl Masuk</th><th>Jumlah (ekor)</th><th>Umur</th><th class="no-print">Aksi</th></tr></thead><tbody id="tbody-batch"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="sec-pakan" hidden>
+      <header class="ph"><h1>Jadwal Pakan Harian</h1><p>Jadwal pemberian pakan hari ini, tandai setelah diberikan.</p></header>
+      <div class="block">
+        <div class="table-wrap"><table class="t"><thead><tr><th>Kandang</th><th>Jam</th><th>Jenis Pakan</th><th>Jumlah (kg)</th><th>Status</th><th class="no-print">Aksi</th></tr></thead><tbody id="tbody-pakan"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="sec-imun" hidden>
+      <header class="ph"><h1>Jadwal Imunisasi</h1><p>Dihitung otomatis dari umur batch. Baris merah berarti sudah lewat jatuh tempo dan belum ditandai selesai.</p></header>
+      <div class="block">
+        <div class="table-wrap"><table class="t"><thead><tr><th>Kandang</th><th>Vaksin</th><th>Jatuh Tempo</th><th>Status</th><th class="no-print">Aksi</th></tr></thead><tbody id="tbody-imun"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="sec-laporan" hidden>
+      <header class="ph"><h1>Laporan</h1><p>Ringkasan batch dan imunisasi, siap cetak atau diunduh.</p></header>
+      <div class="toolbar no-print">
+        <button class="btn sm" id="btn-cetak">Cetak</button>
+        <button class="btn sm line" id="btn-csv">Export CSV</button>
+      </div>
+      <div class="block">
+        <h2>Rekap Batch</h2>
+        <div class="table-wrap"><table class="t"><thead><tr><th>Kandang</th><th>Jenis</th><th>Tgl Masuk</th><th>Jumlah (ekor)</th><th>Umur</th></tr></thead><tbody id="tbody-lap-batch"></tbody></table></div>
+      </div>
+      <div class="block">
+        <h2>Rekap Imunisasi</h2>
+        <div class="table-wrap"><table class="t"><thead><tr><th>Kandang</th><th>Vaksin</th><th>Jatuh Tempo</th><th>Status</th></tr></thead><tbody id="tbody-lap-imun"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="sec-user" hidden>
+      <header class="ph"><h1>Kelola User</h1><p>Hanya Super Admin yang bisa menambah atau menghapus user staf kandang (demo, login tetap pakai 2 akun contoh di atas).</p></header>
+      <div class="block">
+        <div class="toolbar no-print">
+          <div class="spacer"></div>
+          <button class="btn sm" id="btn-tambah-user">+ Tambah User</button>
+        </div>
+        <div class="table-wrap"><table class="t"><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th class="no-print">Aksi</th></tr></thead><tbody id="tbody-user"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal-batch-bg">
+  <div class="modal">
+    <h3 id="modal-batch-title">Tambah Batch</h3>
+    <form id="form-batch">
+      <input type="hidden" id="b-id">
+      <div class="field"><label>Kandang</label><input type="text" id="b-kandang" required></div>
+      <div class="grid2">
+        <div class="field"><label>Jenis</label><select id="b-jenis"></select></div>
+        <div class="field"><label>Jumlah (ekor)</label><input type="text" id="b-jumlah" inputmode="numeric" required></div>
+      </div>
+      <div class="field"><label>Tanggal Masuk</label><input type="date" id="b-tanggal" required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn line sm" id="btn-batal-batch">Batal</button>
+        <button type="submit" class="btn sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-user-bg">
+  <div class="modal">
+    <h3>Tambah User</h3>
+    <form id="form-user">
+      <div class="field"><label>Nama</label><input type="text" id="u-nama" required></div>
+      <div class="field"><label>Username</label><input type="text" id="u-username" required></div>
+      <div class="field"><label>Role</label><select id="u-role"><option>Admin</option><option>Super Admin</option></select></div>
+      <div class="modal-actions">
+        <button type="button" class="btn line sm" id="btn-batal-user">Batal</button>
+        <button type="submit" class="btn sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
