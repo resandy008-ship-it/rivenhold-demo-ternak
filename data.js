@@ -60,10 +60,19 @@ function muatBatch() { return muat("svt_batch", BATCH_DEFAULT); }
 function simpanBatch(list) { simpan("svt_batch", list); }
 function muatPakanLog() { return muat("svt_pakan_log", {}); }
 function simpanPakanLog(log) { simpan("svt_pakan_log", log); }
-function muatImunLog() { return muat("svt_imun_log", {}); }
+function muatImunLog() { return muat("svt_imun_log", imunLogDefault()); }
 function simpanImunLog(log) { simpan("svt_imun_log", log); }
 function muatUser() { return muat("svt_user", USER_DEFAULT); }
 function simpanUser(list) { simpan("svt_user", list); }
+
+/* Seed imunLog: vaksin yang sudah lewat jatuh temponya ditandai Sudah (kecuali 1, biar demo tetap
+   nunjukkan ada yang Terlambat), biar grafik nggak merah semua tiap dibuka. Dihitung relatif ke hari ini. */
+function imunLogDefault() {
+  const lewat = jadwalImunisasi(BATCH_DEFAULT, {}).filter(r => r.tanggal < hariIni());
+  const log = {};
+  lewat.slice(0, -1).forEach(r => { log[r.key] = r.tanggal; });
+  return log;
+}
 
 /* Jadwal imunisasi tiap batch, dihitung dari tanggalMasuk + umurHari. */
 function jadwalImunisasi(batchList, imunLog) {

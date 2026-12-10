@@ -147,11 +147,14 @@ function renderDashboard(pakanList, imunList) {
   document.getElementById("st-kandang").textContent = batch.length;
   document.getElementById("st-ekor").textContent = batch.reduce((a, b) => a + b.jumlah, 0).toLocaleString("id-ID");
   const minggu = tglGeser(7);
-  const jatuhTempoMingguIni = imunList.filter(r => !r.sudah && r.tanggal <= minggu);
+  const terlambat = imunList.filter(r => r.terlambat);
+  const jatuhTempoMingguIni = imunList.filter(r => !r.sudah && !r.terlambat && r.tanggal < minggu);
   document.getElementById("st-imun").textContent = jatuhTempoMingguIni.length;
+  document.getElementById("st-terlambat").textContent = terlambat.length;
   document.getElementById("st-pakan").textContent = pakanList.filter(p => !p.sudah).length + " belum / " + pakanList.length;
   const tb = document.getElementById("tbl-dash-imun").querySelector("tbody");
-  tb.innerHTML = jatuhTempoMingguIni.slice(0, 8).map(r => `<tr class="${r.terlambat ? "row-bad" : ""}">
+  const perhatian = [...terlambat, ...jatuhTempoMingguIni].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  tb.innerHTML = perhatian.slice(0, 8).map(r => `<tr class="${r.terlambat ? "row-bad" : ""}">
     <td>${esc(r.kandang)}</td><td>${esc(r.vaksin)}</td><td>${fmtTgl(r.tanggal)}</td>
     <td><span class="badge ${r.terlambat ? "bad" : "warn"}">${r.terlambat ? "Terlambat" : "Belum"}</span></td>
   </tr>`).join("") || `<tr><td colspan="4">Tidak ada imunisasi jatuh tempo minggu ini.</td></tr>`;

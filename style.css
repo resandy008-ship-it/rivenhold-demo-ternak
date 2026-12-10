@@ -39,7 +39,7 @@ h1, h2, h3 { margin: 0 0 4px; font-weight: 600; }
 .sidebar nav a.active { background: rgba(255,255,255,.1); border-left-color: #6FBF7A; color: #fff; font-weight: 600; }
 .sidebar .user { padding: 14px 20px; margin-top: 16px; border-top: 1px solid rgba(255,255,255,.1); font-size: 13px; }
 .sidebar .user b { display: block; color: #fff; }
-.sidebar .user button { margin-top: 10px; }
+.sidebar .user button { margin-top: 10px; color: #fff; border-color: rgba(255,255,255,.35); }
 
 .content { padding: 28px 32px; max-width: 1180px; }
 .content header.ph { margin-bottom: 22px; }
@@ -47,10 +47,11 @@ h1, h2, h3 { margin: 0 0 4px; font-weight: 600; }
 section[hidden] { display: none; }
 
 /* Stat cards */
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 26px; }
 .stat { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
 .stat .n { font-size: 28px; font-weight: 700; }
 .stat .n.bad { color: var(--bad); }
+.stat .n.warn { color: var(--warn); }
 .stat .l { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
 .block { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
